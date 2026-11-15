@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Logo JagaUjian</title>
+  <!-- Latar perisai geometris biru dongker -->
+  <path d="M512 72 L868 184 C884 189 896 204 896 221 V486 C896 712 734 868 525 948 C517 951 507 951 499 948 C290 868 128 712 128 486 V221 C128 204 140 189 156 184 Z"
+        fill="#13293D"/>
+  <!-- Garis bingkai dalam zamrud halus untuk kedalaman struktural -->
+  <path d="M512 120 L832 220 C842 223 848 232 848 242 V482 C848 682 706 822 512 898 C318 822 176 682 176 482 V242 C176 232 182 223 192 220 Z"
+        fill="none" stroke="#1B6B52" stroke-width="18"/>
+  <!-- Siluet ujung pena ujian berwarna kertas hangat -->
+  <path d="M512 214 L678 468 L616 646 H408 L346 468 Z"
+        fill="#FAF8F4"/>
+  <!-- Garis belah ujung pena dan lubang tinta -->
+  <line x1="512" y1="214" x2="512" y2="432" stroke="#13293D" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="512" cy="456" r="34" fill="#13293D"/>
+  <!-- Pangkal cincin pena -->
+  <rect x="408" y="668" width="208" height="44" rx="12" fill="#1B6B52"/>
+  <!-- Tanda centang emas hangat yang memotong perisai secara presisi -->
+  <path d="M366 562 L478 674 L736 392"
+        fill="none" stroke="#13293D" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M366 562 L478 674 L736 392"
+        fill="none" stroke="#E8A838" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

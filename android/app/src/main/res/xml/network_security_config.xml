@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Blokir lalu lintas HTTP tanpa enkripsi dan wajibkan sertifikat CA sistem (tolak CA pengguna dari proxy MitM seperti Charles/mitmproxy) -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
