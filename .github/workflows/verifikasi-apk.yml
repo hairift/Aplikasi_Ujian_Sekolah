@@ -16,10 +16,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.1'
-          cache: true
+      - name: Tambahkan Android platform-tools ke PATH
+        run: echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Ambil APK yang sudah lulus tes dan build
         uses: actions/download-artifact@v4
         with:
@@ -44,7 +42,7 @@ jobs:
           adb shell settings put global animator_duration_scale 0
       - name: Verifikasi instalasi dan alur pra-ujian
         run: |
-          adb install --no-streaming build/app/outputs/flutter-apk/app-release.apk
+          adb install build/app/outputs/flutter-apk/app-release.apk
           python3 tool/smoke_release_android.py emulator-5554
       - uses: actions/upload-artifact@v4
         with:
