@@ -39,6 +39,8 @@ def touch(label):
 def shot(name):
     (out / name).write_bytes(adb('exec-out', 'screencap', '-p'))
 
+adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
+adb('shell', 'wm', 'dismiss-keyguard')
 adb('shell', 'am', 'force-stop', pkg)
 log_start = adb('shell', 'date "+%m-%d %H:%M:%S.000"').decode().strip()
 adb('shell', 'am', 'start', '-W', '-n', pkg + '/.MainActivity')
@@ -46,11 +48,15 @@ node('Portal ujian')
 shot('portal-android.png')
 print('Portal APK terbuka', flush=True)
 touch('Masuk akun sekolah')
-node('Kata Sandi')
+node('Tampilkan kata sandi')
 shot('masuk-android.png')
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
 touch('Jelajahi demo')
-touch('Dimas Mahendra')
+try:
+    touch('Dimas Mahendra')
+except RuntimeError:
+    adb('shell', 'input', 'swipe', '190', '670', '190', '360', '270')
+    touch('Dimas Mahendra')
 node('Jadwal ujian')
 shot('jadwal-android.png')
 touch('Periksa perangkat')
@@ -60,4 +66,4 @@ pid = adb('shell', 'pidof', pkg).decode().strip()
 assert pid, 'Proses JagaUjian berhenti'
 log = adb('logcat', '-d', '-T', log_start,'-b','crash').decode(errors='replace')
 assert ('Process: '+pkg) not in log, log
-print('LULUS: Portal â†’ formulir sekolah â†’ akun demo siswa â†’ jadwal â†’ pemeriksaan perangkat', flush=True)
+print('LULUS: Portal Ã¢â€ â€™ formulir sekolah Ã¢â€ â€™ akun demo siswa Ã¢â€ â€™ jadwal Ã¢â€ â€™ pemeriksaan perangkat', flush=True)
