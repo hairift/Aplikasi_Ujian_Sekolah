@@ -10,7 +10,7 @@ pkg = 'id.jagaujian.jagaujian'
 out = Path('build/distribusi')
 out.mkdir(parents=True, exist_ok=True)
 
-def adb(*args, timeout=30):
+def adb(*args, timeout=60):
     return subprocess.check_output(('adb', '-s', device, *args), timeout=timeout)
 
 def tree():
@@ -21,7 +21,7 @@ def node(label, retries=7):
     for _ in range(retries):
         try:
             root = tree()
-        except (subprocess.CalledProcessError, ET.ParseError):
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ET.ParseError):
             continue
         for item in root.iter('node'):
             labels = (item.get('text', ''), item.get('content-desc', ''))
@@ -40,7 +40,7 @@ def shot(name):
     (out / name).write_bytes(adb('exec-out', 'screencap', '-p'))
 
 adb('shell', 'am', 'force-stop', pkg)
-log_start = adb('shell', 'date', '+%m-%d %H:%M:%S.000').decode().strip()
+log_start = adb('shell', 'date "+%m-%d %H:%M:%S.000"').decode().strip()
 adb('shell', 'am', 'start', '-W', '-n', pkg + '/.MainActivity')
 node('Portal ujian')
 shot('portal-android.png')
@@ -60,4 +60,4 @@ pid = adb('shell', 'pidof', pkg).decode().strip()
 assert pid, 'Proses JagaUjian berhenti'
 log = adb('logcat', '-d', '-T', log_start,'-b','crash').decode(errors='replace')
 assert ('Process: '+pkg) not in log, log
-print('LULUS: Portal → formulir sekolah → akun demo siswa → jadwal → pemeriksaan perangkat', flush=True)
+print('LULUS: Portal â†’ formulir sekolah â†’ akun demo siswa â†’ jadwal â†’ pemeriksaan perangkat', flush=True)

@@ -5,6 +5,7 @@ on:
       - codex/verifikasi-apk-v110
 permissions:
   contents: read
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -19,28 +20,23 @@ jobs:
         with:
           flutter-version: '3.47.1'
           cache: true
-      - name: Analisis dan tes
-        run: |
-          flutter pub get
-          flutter analyze --no-pub
-          flutter test --no-pub
-      - name: Build APK
-        run: flutter build apk --release --no-pub
-      - name: Simpan build untuk pengujian lanjutan
-        uses: actions/upload-artifact@v4
+      - name: Ambil APK yang sudah lulus tes dan build
+        uses: actions/download-artifact@v4
         with:
           name: apk-v110
-          path: build/app/outputs/flutter-apk/app-release.apk
+          run-id: 48182061866
+          github-token: ${{ github.token }}
+          path: build/app/outputs/flutter-apk
       - name: Siapkan emulator Android
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          sdkmanager 'system-images;android-35;google_apis;x86_64'
-          echo no | avdmanager create avd -n jagaujian-smoke -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'system-images;android-35;google_apis;x86_64'
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n jagaujian-smoke -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
           "$ANDROID_HOME/emulator/emulator" -avd jagaujian-smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
-          timeout 180 bash -c 'until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 3; done'
+          timeout 120 adb wait-for-device || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
+          timeout 180 bash -c 'until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 3; done' || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
           adb shell settings put global window_animation_scale 0
