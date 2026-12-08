@@ -35,6 +35,7 @@ class RuangUjianLayar extends StatefulWidget {
 
 class _RuangUjianLayarState extends State<RuangUjianLayar> with WidgetsBindingObserver {
   bool _sedangMemuat = true;
+  bool _gagalPengawasan = false;
   bool _sudahDikumpulkan = false;
   List<Soal> _daftarSoal = const [];
   int _indeksSoalAktif = 0;
@@ -78,6 +79,7 @@ class _RuangUjianLayarState extends State<RuangUjianLayar> with WidgetsBindingOb
   Future<void> _inisialisasiUjian() async {
     final wadah = PenyediaWadah.dari(context);
     final soalMentah = await wadah.repoUjian.ambilSoalUjian(widget.ujian.id);
+    if (!mounted) return;
     final paket = PengacakDeterministik.siapkanPaketSoalSiswa(
       daftarSoalAsli: soalMentah,
       idSiswa: widget.pengguna.id,
@@ -92,15 +94,23 @@ class _RuangUjianLayarState extends State<RuangUjianLayar> with WidgetsBindingOb
       }
     }
 
-    await wadah.layananKeamanan.mulaiModeUjian(
+    final siap = await wadah.layananKeamanan.mulaiModeUjian(
       aktifkanLockTask: widget.kebijakan.wajibLockTask,
       wajibFokusPenuh: true,
     );
+    if (!mounted) return;
+    if (!siap) {
+      setState(() { _gagalPengawasan = true; _sedangMemuat = false; });
+      return;
+    }
     await wadah.layananKeamanan.bersihkanClipboard();
+    if (!mounted) return;
 
     _subPeristiwa = wadah.layananKeamanan.pantauPeristiwaKeamanan().listen((peristiwa) {
       if (!mounted || _sudahDikumpulkan) return;
       _tanganiPelanggaran(peristiwa.jenis, peristiwa.pesan);
+    }, onError: (Object _) {
+      if (mounted && !_sudahDikumpulkan) _tanganiPelanggaran('kanal_terputus', 'Kanal pengawasan perangkat terputus. Hubungi pengawas.');
     });
 
     _timerHitungMundur = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -196,7 +206,7 @@ class _RuangUjianLayarState extends State<RuangUjianLayar> with WidgetsBindingOb
   }
 
   Future<void> _tanganiPelanggaran(String jenis, String pesan) async {
-    if (_sudahDikumpulkan) return;
+    if (_sudahDikumpulkan || _terkunciPelanggaran) return;
     final wadah = PenyediaWadah.dari(context);
 
     setState(() {
@@ -405,6 +415,10 @@ class _RuangUjianLayarState extends State<RuangUjianLayar> with WidgetsBindingOb
     final skema = tema.colorScheme;
     final ukuranTeksSoal = widget.pengguna.jenjang == JenjangSekolah.sd ? 18.0 : 16.5;
 
+    if (_gagalPengawasan) {
+      return Scaffold(appBar: AppBar(title: const Text('Periksa perangkat')),body: SafeArea(child: Padding(padding: const EdgeInsets.all(20),
+        child: PanelStatusData(jenis: JenisStatusData.galat, judul: 'Pengawasan belum aktif',penjelasan: 'Panggil pengawas dan ulangi pemeriksaan sebelum memulai ujian.',labelAksi: 'Kembali', aksi: () => Navigator.pop(context,false)))));
+    }
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {

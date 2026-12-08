@@ -4,7 +4,7 @@ class KonstantaAplikasi {
 
   static const String namaAplikasi = 'JagaUjian';
   static const String sloganSingkat = 'Ujian Sekolah Terpadu SD, SMP, dan SMA';
-  static const String versiAplikasi = '1.0.0';
+  static const String versiAplikasi = '1.1.0';
   static const String emailUmpanBalik = 'hairift@gmail.com';
   static const String pemilikLisensi = 'hairift';
   static const String kodeSekolahBawaan = 'SMAN1-NUSANTARA';

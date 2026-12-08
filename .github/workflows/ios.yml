@@ -23,3 +23,17 @@ jobs:
       - run: sh ios/siapkan_model.sh
       - run: flutter build ios --release --no-codesign
       - run: test -d build/ios/iphoneos/Runner.app/GoogleMVFaceDetectorResources.bundle
+      - name: Jalankan portal di simulator iPhone
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for devices in json.load(sys.stdin)["devices"].values() for d in devices if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device"
+          flutter build ios --debug --simulator
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$device" id.jagaujian.jagaujian
+          sleep 15
+          xcrun simctl io "$device" screenshot portal-iphone.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portal-iphone
+          path: portal-iphone.png

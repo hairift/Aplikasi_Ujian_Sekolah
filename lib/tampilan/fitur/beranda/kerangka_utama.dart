@@ -10,7 +10,6 @@ import 'package:jagaujian/tampilan/fitur/guru/pengawasan_dan_nilai_guru.dart';
 import 'package:jagaujian/tampilan/fitur/pengaturan/layar_pengaturan.dart';
 import 'package:jagaujian/tampilan/fitur/siswa/beranda_siswa.dart';
 import 'package:jagaujian/tampilan/fitur/siswa/hasil_dan_peringkat_siswa.dart';
-import 'package:jagaujian/tampilan/komponen/lencana_status.dart';
 import 'package:jagaujian/tampilan/komponen/logo_jagaujian.dart';
 
 class _ItemNavigasiPeran {
@@ -198,37 +197,9 @@ class _KerangkaUtamaState extends State<KerangkaUtama> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         titleSpacing: 16,
-        title: Row(
-          children: [
-            const Flexible(
-              flex: 0,
-              child: LogoJagaUjian(
-                ukuranIkon: 28,
-                tampilkanTeks: true,
-                tampilkanSubjudul: false,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: LencanaStatus(
-                  label: _teksLencanaPeran(lebarLayar),
-                  ikon: widget.pengguna.peran == PeranPengguna.admin
-                      ? Icons.verified_user_outlined
-                      : (widget.pengguna.peran == PeranPengguna.guru
-                          ? Icons.school_outlined
-                          : Icons.badge_outlined),
-                  nada: widget.pengguna.peran == PeranPengguna.admin
-                      ? NadaLencana.aksen
-                      : (widget.pengguna.peran == PeranPengguna.guru
-                          ? NadaLencana.aman
-                          : NadaLencana.peringatan),
-                ),
-              ),
-            ),
-          ],
-        ),
+        title: Text(_teksLencanaPeran(lebarLayar), maxLines: 1, overflow: TextOverflow.ellipsis),
+        leadingWidth: 46,
+        leading: const Padding(padding:EdgeInsets.only(left:16),child:LogoJagaUjian(ukuranIkon:30,tampilkanTeks:false)),
         actions: [
           IconButton(
             tooltip: wadah.isModeGelap

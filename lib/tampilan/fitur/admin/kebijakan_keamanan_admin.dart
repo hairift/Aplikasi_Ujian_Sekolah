@@ -50,12 +50,12 @@ class _KebijakanKeamananAdminState extends State<KebijakanKeamananAdmin> {
     final keb = await wadah.repoKeamanan.ambilKebijakanGlobal();
     final status = await wadah.layananKeamanan.periksaKeamananPerangkat();
 
+    if (!mounted) return;
     _namaSekolahCtrl.text = keb.namaSekolah;
     _kodeSekolahCtrl.text = keb.kodeSekolah;
     _pinUtamaCtrl.text = keb.pinPengawasUtama;
     _pinTlsCtrl.text = keb.pinSertifikatTls;
 
-    if (!mounted) return;
     setState(() {
       _kebijakan = keb;
       _statusPerangkat = status;

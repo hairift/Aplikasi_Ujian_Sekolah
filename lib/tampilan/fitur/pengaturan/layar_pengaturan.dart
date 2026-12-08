@@ -235,6 +235,7 @@ class _LayarPengaturanState extends State<LayarPengaturan> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _kategoriBug,
                   decoration: const InputDecoration(labelText: 'Kategori Kendala'),
                   items: const [
@@ -250,6 +251,7 @@ class _LayarPengaturanState extends State<LayarPengaturan> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _tingkatBug,
                   decoration: const InputDecoration(labelText: 'Tingkat Dampak'),
                   items: const [
@@ -314,8 +316,8 @@ class _LayarPengaturanState extends State<LayarPengaturan> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Versi ${KonstantaAplikasi.versiAplikasi}. Dirancang dengan penyimpanan lokal SQLite '
-                'tanpa biaya server tambahan dan dilindungi modul keamanan perangkat Android dan iOS.',
+                'JagaUjian ${KonstantaAplikasi.versiAplikasi} menyimpan soal, nilai, dan catatan pengawasan '
+                'di perangkat ini. Setiap sistem memiliki kemampuan pengawasan yang berbeda.',
                 style: tema.textTheme.bodySmall,
               ),
             ],

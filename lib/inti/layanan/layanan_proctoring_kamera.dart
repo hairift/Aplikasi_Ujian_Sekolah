@@ -144,9 +144,11 @@ class LayananProctoringKamera {
 
   Future<void> lepaskan() async {
     _sedangSiap = false;
-    await _pengendaliKamera?.dispose();
+    final kamera = _pengendaliKamera;
+    final detektor = _pendeteksiWajah;
     _pengendaliKamera = null;
-    await _pendeteksiWajah?.close();
     _pendeteksiWajah = null;
+    await kamera?.dispose();
+    await detektor?.close();
   }
 }

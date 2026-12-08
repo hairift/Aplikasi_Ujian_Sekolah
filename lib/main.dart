@@ -4,7 +4,7 @@ import 'package:jagaujian/inti/konstanta/konstanta_aplikasi.dart';
 import 'package:jagaujian/inti/tema/tema_aplikasi.dart';
 import 'package:jagaujian/inti/wadah_ketergantungan.dart';
 import 'package:jagaujian/tampilan/fitur/beranda/kerangka_utama.dart';
-import 'package:jagaujian/tampilan/fitur/masuk/layar_masuk.dart';
+import 'package:jagaujian/tampilan/fitur/masuk/portal_sekolah.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +43,7 @@ class _AplikasiJagaUjianState extends State<AplikasiJagaUjian> {
             darkTheme: TemaAplikasi.buatTemaGelap(),
             themeMode: widget.wadah.modeTema,
             home: penggunaAktif == null
-                ? const LayarMasuk()
+                ? const PortalSekolah()
                 : KerangkaUtama(pengguna: penggunaAktif),
           );
         },

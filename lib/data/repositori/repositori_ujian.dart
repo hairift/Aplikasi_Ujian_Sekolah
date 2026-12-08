@@ -8,7 +8,7 @@ class RepositoriUjian {
 
   final BasisDataLokal _basisData;
 
-  Future<List<Ujian>> ambilSemuaUjian({JenjangSekolah? filterJenjang, bool hanyaAktif = false}) async {
+  Future<List<Ujian>> ambilSemuaUjian({JenjangSekolah? filterJenjang, String? kelasSiswa, bool hanyaAktif = false}) async {
     final db = await _basisData.dapatkanBasisData();
     final klausa = <String>[];
     final argumen = <Object?>[];
@@ -16,6 +16,10 @@ class RepositoriUjian {
     if (filterJenjang != null) {
       klausa.add('u.jenjang = ?');
       argumen.add(filterJenjang.kode);
+    }
+    if (kelasSiswa != null) {
+      klausa.add("LOWER(TRIM(u.kelas_target)) IN (?, 'semua', '')");
+      argumen.add(kelasSiswa.trim().toLowerCase());
     }
     if (hanyaAktif) {
       klausa.add('u.status = ?');

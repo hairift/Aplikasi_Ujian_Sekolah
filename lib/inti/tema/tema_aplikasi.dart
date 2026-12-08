@@ -74,14 +74,16 @@ class TemaAplikasi {
     final tipografi = TextTheme(
       displaySmall: TextStyle(
         fontFamily: 'SourceSerif4',
-        fontSize: 28,
+        fontSize: 36,
+        letterSpacing: -1.1,
         fontWeight: FontWeight.w700,
         color: teksUtama,
         height: 1.2,
       ),
       headlineMedium: TextStyle(
         fontFamily: 'SourceSerif4',
-        fontSize: 22,
+        fontSize: 25,
+        letterSpacing: -.65,
         fontWeight: FontWeight.w600,
         color: teksUtama,
         height: 1.25,
@@ -210,7 +212,8 @@ class TemaAplikasi {
       dividerTheme: DividerThemeData(color: batasKartu, thickness: 1, space: 1),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: skema.surface,
-        indicatorColor: skema.primary.withValues(alpha: 0.14),
+        height: 68,
+        indicatorColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final terpilih = states.contains(WidgetState.selected);
           return IconThemeData(

@@ -155,7 +155,7 @@ final class PengawasKeamananIos {
             if GCKeyboard.coalesced != nil {
                 hasil.append("Keyboard Eksternal")
             }
-            if GCMouse.coalesced != nil {
+            if !GCMouse.mice().isEmpty {
                 hasil.append("Mouse Eksternal")
             }
         }

@@ -18,7 +18,7 @@ class LayananKeamananPerangkat {
 
   bool get isPerangkatMobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
-  Future<StatusKeamananPerangkat> periksaKeamananPerangkat() async {
+  Future<StatusKeamananPerangkat?> periksaKeamananPerangkat() async {
     if (!isPerangkatMobile) {
       return StatusKeamananPerangkat.bawaanAman(
         platform: kIsWeb ? 'web' : Platform.operatingSystem,
@@ -28,42 +28,34 @@ class LayananKeamananPerangkat {
       final hasil = await _kanalMetode.invokeMethod<Map<Object?, Object?>>(
         'periksaKeamananPerangkat',
       );
-      if (hasil == null) {
-        return StatusKeamananPerangkat.bawaanAman(platform: Platform.operatingSystem);
-      }
+      if (hasil == null || hasil['platform'] != Platform.operatingSystem ||
+          hasil['isRooted'] is! bool || hasil['isEmulator'] is! bool) return null;
       return StatusKeamananPerangkat.dariMap(hasil);
-    } on MissingPluginException {
-      return StatusKeamananPerangkat.bawaanAman(platform: Platform.operatingSystem);
     } catch (_) {
-      return StatusKeamananPerangkat.bawaanAman(platform: Platform.operatingSystem);
+      return null;
     }
   }
 
   Stream<PeristiwaKeamanan> pantauPeristiwaKeamanan() {
+    if (!isPerangkatMobile) return _pengendaliSimulasi.stream;
     if (_aliranGabungan != null) return _aliranGabungan!;
-
-    final pengendali = StreamController<PeristiwaKeamanan>.broadcast();
-    StreamSubscription<dynamic>? subNative;
-
-    if (isPerangkatMobile) {
-      subNative = _kanalPeristiwa.receiveBroadcastStream().listen(
-        (event) {
-          if (event is Map) {
-            pengendali.add(PeristiwaKeamanan.dariMap(event));
-          }
-        },
-        onError: (_) {},
-      );
-    }
-
-    final subSimulasi = _pengendaliSimulasi.stream.listen(pengendali.add);
-    pengendali.onCancel = () {
-      subNative?.cancel();
-      subSimulasi.cancel();
-    };
-
-    _aliranGabungan = pengendali.stream;
-    return _aliranGabungan!;
+    late final StreamController<PeristiwaKeamanan> gabungan;
+    StreamSubscription<dynamic>? native;
+    StreamSubscription<PeristiwaKeamanan>? simulasi;
+    final sumber = _kanalPeristiwa.receiveBroadcastStream();
+    gabungan = StreamController<PeristiwaKeamanan>.broadcast(
+      onListen: () {
+        simulasi = _pengendaliSimulasi.stream.listen(gabungan.add);
+        native = sumber.listen((event) {
+          if (event is Map) gabungan.add(PeristiwaKeamanan.dariMap(event));
+        }, onError: gabungan.addError);
+      },
+      onCancel: () {
+        native?.cancel();
+        simulasi?.cancel();
+      },
+    );
+    return _aliranGabungan = gabungan.stream;
   }
 
   Future<bool> mulaiModeUjian({
@@ -76,8 +68,8 @@ class LayananKeamananPerangkat {
         'aktifkanLockTask': aktifkanLockTask,
         'wajibFokusPenuh': wajibFokusPenuh,
       });
-      return hasil ?? true;
-    } on MissingPluginException {
+      return hasil == true;
+    } catch (_) {
       return false;
     }
   }
