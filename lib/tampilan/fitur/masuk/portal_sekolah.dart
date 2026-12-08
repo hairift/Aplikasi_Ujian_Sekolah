@@ -219,4 +219,5 @@ class _LembarJawaban extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_LembarJawaban oldDelegate) 
+  bool shouldRepaint(_LembarJawaban oldDelegate) => false;
+}

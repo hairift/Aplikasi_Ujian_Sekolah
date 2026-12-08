@@ -51,10 +51,13 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
   void dispose() {
     final kamera = _kamera;
     if (kamera != null) {
-      unawaited((_persiapan ?? Future.value(false)).then((_) => kamera.lepaskan()));
+      unawaited(
+        (_persiapan ?? Future.value(false)).then((_) => kamera.lepaskan()),
+      );
     }
     super.dispose();
   }
+
   bool _kameraSiap = false;
   String _statusKamera = 'Memeriksa kamera...';
 
@@ -68,34 +71,38 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
     setState(() => _sedangMemeriksa = true);
     final wadah = PenyediaWadah.dari(context);
     try {
-    final status = await wadah.layananKeamanan.periksaKeamananPerangkat();
-    final kebijakan = await wadah.repoKeamanan.ambilKebijakanGlobal();
+      final status = await wadah.layananKeamanan.periksaKeamananPerangkat();
+      final kebijakan = await wadah.repoKeamanan.ambilKebijakanGlobal();
 
-    if (!mounted) return;
-    var kameraSiap = true;
-    var pesanKamera = 'Tidak diwajibkan pada ujian ini.';
-    if (status != null && widget.ujian.wajibKameraProctoring) {
-      if (wadah.layananKeamanan.isPerangkatMobile) {
-        _kamera = wadah.layananKamera;
-        _persiapan = _kamera!.periksaDanSiapkanKamera();
-        kameraSiap = await _persiapan!;
-        pesanKamera = wadah.layananKamera.pesanStatus;
-      } else {
-        kameraSiap = false;
-        pesanKamera = 'Kamera proctoring penuh tersedia di Android/iOS (mode simulasi desktop aktif).';
+      if (!mounted) return;
+      var kameraSiap = true;
+      var pesanKamera = 'Tidak diwajibkan pada ujian ini.';
+      if (status != null && widget.ujian.wajibKameraProctoring) {
+        if (wadah.layananKeamanan.isPerangkatMobile) {
+          _kamera = wadah.layananKamera;
+          _persiapan = _kamera!.periksaDanSiapkanKamera();
+          kameraSiap = await _persiapan!;
+          pesanKamera = wadah.layananKamera.pesanStatus;
+        } else {
+          kameraSiap = false;
+          pesanKamera = 'Kamera proctoring penuh tersedia di Android/iOS (mode simulasi desktop aktif).';
+        }
       }
-    }
 
-    if (!mounted) return;
-    setState(() {
-      _status = status;
-      _kebijakan = kebijakan;
-      _kameraSiap = kameraSiap;
-      _statusKamera = pesanKamera;
-      _sedangMemeriksa = false;
-    });
+      if (!mounted) return;
+      setState(() {
+        _status = status;
+        _kebijakan = kebijakan;
+        _kameraSiap = kameraSiap;
+        _statusKamera = pesanKamera;
+        _sedangMemeriksa = false;
+      });
     } catch (_) {
-      if (mounted) setState(() { _status = null; _sedangMemeriksa = false; });
+      if (mounted)
+        setState(() {
+          _status = null;
+          _sedangMemeriksa = false;
+        });
     }
   }
 
@@ -104,12 +111,21 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
     final keb = _kebijakan!;
     return [
       if (s.isEmulator)
-        _ButirPemeriksaan(nama: 'Perangkat simulasi', detail: keb.modeUjiEmulatorDiizinkan ? 'Mode uji emulator diizinkan oleh admin.' : 'Gunakan perangkat fisik untuk ujian ini.', aman: keb.modeUjiEmulatorDiizinkan, kritikal: true),
+        _ButirPemeriksaan(
+          nama: 'Perangkat simulasi',
+          detail: keb.modeUjiEmulatorDiizinkan
+              ? 'Mode uji emulator diizinkan oleh admin.'
+              : 'Gunakan perangkat fisik untuk ujian ini.',
+          aman: keb.modeUjiEmulatorDiizinkan,
+          kritikal: true,
+        ),
       _ButirPemeriksaan(
         nama: 'Integritas Sistem (Root / Jailbreak)',
         detail: s.isRooted
             ? 'Perangkat terdeteksi dimodifikasi (Root atau Jailbreak).'
-            : (s.isEmulator ? 'Berjalan di lingkungan emulator pengujian.' : 'Sistem operasi utuh tanpa modifikasi root/jailbreak.'),
+            : (s.isEmulator
+                  ? 'Berjalan di lingkungan emulator pengujian.'
+                  : 'Sistem operasi utuh tanpa modifikasi root/jailbreak.'),
         aman: !s.isRooted,
         kritikal: true,
       ),
@@ -118,7 +134,10 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
         detail: (s.isVpnAktif || s.isProxyAktif || s.isCustomDnsAktif)
             ? 'Terdeteksi ${s.isVpnAktif ? 'VPN ' : ''}${s.isProxyAktif ? 'Proxy ' : ''}${s.isCustomDnsAktif ? s.infoDns : ''}. Nonaktifkan sebelum ujian.'
             : 'Koneksi langsung tanpa VPN maupun proxy (${s.infoDns}).',
-        aman: !s.isVpnAktif && !s.isProxyAktif && (!keb.wajibBlokirVpnDanDns || !s.isCustomDnsAktif),
+        aman:
+            !s.isVpnAktif &&
+            !s.isProxyAktif &&
+            (!keb.wajibBlokirVpnDanDns || !s.isCustomDnsAktif),
         kritikal: keb.wajibBlokirVpnDanDns,
       ),
       _ButirPemeriksaan(
@@ -165,7 +184,9 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
         nama: s.platform == 'ios' ? 'Akses Terpandu' : 'Sematkan layar',
         detail: s.isLockTaskAktif
             ? 'Layar terkunci pada aplikasi ujian.'
-            : s.platform == 'ios' ? 'Aktifkan Akses Terpandu di Pengaturan → Aksesibilitas, mulai sesinya, lalu periksa ulang.' : 'Permintaan penyematan muncul saat ujian dimulai.',
+            : s.platform == 'ios'
+            ? 'Aktifkan Akses Terpandu di Pengaturan → Aksesibilitas, mulai sesinya, lalu periksa ulang.'
+            : 'Permintaan penyematan muncul saat ujian dimulai.',
         aman: s.platform != 'ios' || !keb.wajibLockTask || s.isLockTaskAktif,
         kritikal: keb.wajibLockTask,
       ),
@@ -173,7 +194,11 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
         nama: 'Kamera Proctoring & Deteksi Multi-Wajah',
         detail: _statusKamera,
         aman: !widget.ujian.wajibKameraProctoring || _kameraSiap,
-        kritikal: widget.ujian.wajibKameraProctoring && !(s.isEmulator && keb.modeUjiEmulatorDiizinkan && !widget.ujian.wajibModeKetat),
+        kritikal:
+            widget.ujian.wajibKameraProctoring &&
+            !(s.isEmulator &&
+                keb.modeUjiEmulatorDiizinkan &&
+                !widget.ujian.wajibModeKetat),
       ),
     ];
   }
@@ -210,41 +235,104 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
                 child: PanelStatusData(
                   jenis: JenisStatusData.memuat,
                   judul: 'Memeriksa Sensor Keamanan Perangkat',
-                  penjelasan:
-                      'Memverifikasi integritas sistem, jaringan, aksesibilitas, layar eksternal, dan kamera...',
+                  penjelasan: 'Memverifikasi integritas sistem, jaringan, aksesibilitas, layar eksternal, dan kamera...',
                 ),
               )
             : _status == null || _kebijakan == null
-                ? Padding(padding: const EdgeInsets.all(20),child: PanelStatusData(jenis: JenisStatusData.galat, judul: 'Pemeriksaan belum tersedia', penjelasan: 'Status perangkat belum dapat dibaca. Periksa ulang atau hubungi pengawas.',labelAksi: 'Periksa ulang', aksi: _jalankanPemeriksaan))
+            ? Padding(
+                padding: const EdgeInsets.all(20),
+                child: PanelStatusData(
+                  jenis: JenisStatusData.galat,
+                  judul: 'Pemeriksaan belum tersedia',
+                  penjelasan: 'Status perangkat belum dapat dibaca. Periksa ulang atau hubungi pengawas.',
+                  labelAksi: 'Periksa ulang',
+                  aksi: _jalankanPemeriksaan,
+                ),
+              )
             : Builder(
                 builder: (context) {
                   final butir = _susunDaftarPemeriksaan();
-                  final adaPenghalangKritis = butir.any((b) => !b.aman && b.kritikal);
-                  final bolehLanjut =
-                      !adaPenghalangKritis;
+                  final adaPenghalangKritis = butir.any(
+                    (b) => !b.aman && b.kritikal,
+                  );
+                  final bolehLanjut = !adaPenghalangKritis;
 
                   return ListView(
                     padding: const EdgeInsets.all(20),
                     children: [
-                      Text('Kesiapan ujian',style:tema.textTheme.displaySmall),
-                      const SizedBox(height:6),
-                      Text(widget.ujian.judul,style:tema.textTheme.bodyLarge),
-                      const SizedBox(height:18),
-                      KartuEditorial(warnaLatar:skema.surfaceContainerHighest, child: Row(children:[
-                        Icon(bolehLanjut ? Icons.verified_outlined : Icons.report_outlined, color:bolehLanjut ? skema.secondary : skema.error),
-                        const SizedBox(width:12),
-                        Expanded(child:Text(bolehLanjut ? 'Siap memulai ujian' : '${butir.where((b) => !b.aman && b.kritikal).length} kendala perlu ditangani', style:tema.textTheme.titleMedium)),
-                      ])),
-                      const SizedBox(height:20),
-                      Text('Pemeriksaan perangkat',style:tema.textTheme.titleLarge),
-                      const SizedBox(height:10),
-                      KartuEditorial(padding:EdgeInsets.zero,child:Column(children:[
-                        for(final item in [...butir.where((b)=>!b.aman),...butir.where((b)=>b.aman)])
-                          ListTile(contentPadding:const EdgeInsets.symmetric(horizontal:16,vertical:5),
-                            leading:Icon(item.aman ? Icons.check_circle_outline : Icons.error_outline, color:item.aman ? skema.secondary : item.kritikal ? skema.error : skema.onSurfaceVariant),
-                            title:Text(item.nama,style:tema.textTheme.titleMedium),
-                            subtitle:Text(item.aman ? item.detail : '${item.kritikal ? "Diblokir" : "Perhatian"} · ${item.detail}')),
-                      ])),
+                      Text(
+                        'Kesiapan ujian',
+                        style: tema.textTheme.displaySmall,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(widget.ujian.judul, style: tema.textTheme.bodyLarge),
+                      const SizedBox(height: 18),
+                      KartuEditorial(
+                        warnaLatar: skema.surfaceContainerHighest,
+                        child: Row(
+                          children: [
+                            Icon(
+                              bolehLanjut
+                                  ? Icons.verified_outlined
+                                  : Icons.report_outlined,
+                              color: bolehLanjut
+                                  ? skema.secondary
+                                  : skema.error,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                bolehLanjut
+                                    ? 'Siap memulai ujian'
+                                    : '${butir.where((b) => !b.aman && b.kritikal).length} kendala perlu ditangani',
+                                style: tema.textTheme.titleMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Pemeriksaan perangkat',
+                        style: tema.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 10),
+                      KartuEditorial(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: [
+                            for (final item in [
+                              ...butir.where((b) => !b.aman),
+                              ...butir.where((b) => b.aman),
+                            ])
+                              ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 5,
+                                ),
+                                leading: Icon(
+                                  item.aman
+                                      ? Icons.check_circle_outline
+                                      : Icons.error_outline,
+                                  color: item.aman
+                                      ? skema.secondary
+                                      : item.kritikal
+                                      ? skema.error
+                                      : skema.onSurfaceVariant,
+                                ),
+                                title: Text(
+                                  item.nama,
+                                  style: tema.textTheme.titleMedium,
+                                ),
+                                subtitle: Text(
+                                  item.aman
+                                      ? item.detail
+                                      : '${item.kritikal ? "Diblokir" : "Perhatian"} · ${item.detail}',
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 14),
                       Wrap(
                         spacing: 12,
@@ -258,18 +346,25 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
                           if (_status!.platform == 'android')
                             OutlinedButton.icon(
                               onPressed: () async {
-                                await PenyediaWadah.dari(context).layananKeamanan.aktifkanLockTask();
+                                await PenyediaWadah.dari(context)
+                                    .layananKeamanan
+                                    .aktifkanLockTask();
                                 if (!mounted) return;
                                 await _jalankanPemeriksaan();
                               },
-                              icon: const Icon(Icons.push_pin_outlined, size: 18),
+                              icon: const Icon(
+                                Icons.push_pin_outlined,
+                                size: 18,
+                              ),
                               label: const Text('Uji Pin Layar (Lock Task)'),
                             ),
                         ],
                       ),
                       const SizedBox(height: 18),
                       FilledButton.icon(
-                        onPressed: bolehLanjut && !_membuka ? _mulaiRuangUjian : null,
+                        onPressed: bolehLanjut && !_membuka
+                            ? _mulaiRuangUjian
+                            : null,
                         icon: const Icon(Icons.play_arrow_rounded),
                         label: Text(
                           bolehLanjut

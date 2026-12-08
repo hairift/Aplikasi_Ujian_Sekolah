@@ -78,7 +78,7 @@ class _DasborAdminState extends State<DasborAdmin> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Pusat Kendali Administrator', style: tema.textTheme.headlineMedium),
+          Text('Administrasi', style: tema.textTheme.displaySmall),
           const SizedBox(height: 4),
           Text(
             '${_kebijakan!.namaSekolah} • Kode ${_kebijakan!.kodeSekolah}',
@@ -94,13 +94,12 @@ class _DasborAdminState extends State<DasborAdmin> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Kebijakan Proteksi Sistem Aktif',
+                  'Pengawasan sekolah',
                   style: tema.textTheme.titleLarge?.copyWith(color: skema.onPrimary),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'PIN Pengawas Utama: ${_kebijakan!.pinPengawasUtama} • '
-                  'Interval Proctoring: ${_kebijakan!.intervalProctoringDetik} dtk • '
+                  'Interval kamera ${_kebijakan!.intervalProctoringDetik} dtk • '
                   'Batas Pelanggaran: ${_kebijakan!.batasPelanggaranMaks}x',
                   style: tema.textTheme.bodyMedium?.copyWith(
                     color: skema.onPrimary.withValues(alpha: 0.9),
@@ -118,7 +117,7 @@ class _DasborAdminState extends State<DasborAdmin> {
                       ),
                       onPressed: widget.padaBukaTabKeamanan,
                       icon: const Icon(Icons.security_outlined, size: 18),
-                      label: const Text('Atur Kebijakan Keamanan'),
+                      label: const Text('Atur kebijakan'),
                     ),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
@@ -127,7 +126,7 @@ class _DasborAdminState extends State<DasborAdmin> {
                       ),
                       onPressed: widget.padaBukaTabPengguna,
                       icon: const Icon(Icons.group_outlined, size: 18),
-                      label: const Text('Kelola Akun Sekolah'),
+                      label: const Text('Kelola akun'),
                     ),
                   ],
                 ),
@@ -136,17 +135,17 @@ class _DasborAdminState extends State<DasborAdmin> {
           ),
           const SizedBox(height: 18),
 
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              _KartuRingkasanAdmin(judul: 'Siswa Terdaftar', nilai: '$_jumlahSiswa'),
-              _KartuRingkasanAdmin(judul: 'Guru Pengampu', nilai: '$_jumlahGuru'),
-              _KartuRingkasanAdmin(judul: 'Admin Sistem', nilai: '$_jumlahAdmin'),
-              _KartuRingkasanAdmin(judul: 'Paket Ujian', nilai: '$_jumlahUjian'),
-              _KartuRingkasanAdmin(judul: 'Log Keamanan', nilai: '$_jumlahLog'),
-            ],
-          ),
+          Text('Data sekolah',style:tema.textTheme.titleLarge),
+          const SizedBox(height:10),
+          KartuEditorial(padding: EdgeInsets.zero, child:Column(children:[
+            ListTile(leading:const Icon(Icons.groups_outlined), title:const Text('Pengguna'),
+              subtitle:Text('$_jumlahSiswa siswa · $_jumlahGuru guru · $_jumlahAdmin admin'),
+              trailing:const Icon(Icons.chevron_right), onTap:widget.padaBukaTabPengguna),
+            const Divider(indent:16),
+            ListTile(leading:const Icon(Icons.assignment_outlined),title:const Text('Paket ujian'),trailing:Text('$_jumlahUjian',style:tema.textTheme.titleLarge)),
+            const Divider(indent:16),
+            ListTile(leading:const Icon(Icons.history),title:const Text('Catatan keamanan'),trailing:Text('$_jumlahLog',style:tema.textTheme.titleLarge)),
+          ])),
           const SizedBox(height: 20),
 
           KartuEditorial(
@@ -197,32 +196,6 @@ class _DasborAdminState extends State<DasborAdmin> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _KartuRingkasanAdmin extends StatelessWidget {
-  const _KartuRingkasanAdmin({required this.judul, required this.nilai});
-
-  final String judul;
-  final String nilai;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return SizedBox(
-      width: 152,
-      child: KartuEditorial(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(judul, style: tema.textTheme.bodySmall),
-            const SizedBox(height: 4),
-            Text(nilai, style: tema.textTheme.headlineMedium),
-          ],
-        ),
       ),
     );
   }

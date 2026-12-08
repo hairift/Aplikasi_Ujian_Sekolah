@@ -8,15 +8,20 @@ import 'package:jagaujian/domain/entitas/status_perangkat.dart';
 /// Mengelola komunikasi dengan lapisan keamanan native Android dan iOS
 /// serta meneruskan peristiwa pelanggaran fokus, overlay, keluar aplikasi, dan periferal.
 class LayananKeamananPerangkat {
-  static const MethodChannel _kanalMetode = MethodChannel('id.jagaujian.app/keamanan');
-  static const EventChannel _kanalPeristiwa = EventChannel('id.jagaujian.app/peristiwa_keamanan');
+  static const MethodChannel _kanalMetode = MethodChannel(
+    'id.jagaujian.app/keamanan',
+  );
+  static const EventChannel _kanalPeristiwa = EventChannel(
+    'id.jagaujian.app/peristiwa_keamanan',
+  );
 
   final StreamController<PeristiwaKeamanan> _pengendaliSimulasi =
       StreamController<PeristiwaKeamanan>.broadcast();
 
   Stream<PeristiwaKeamanan>? _aliranGabungan;
 
-  bool get isPerangkatMobile => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+  bool get isPerangkatMobile =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   Future<StatusKeamananPerangkat?> periksaKeamananPerangkat() async {
     if (!isPerangkatMobile) {
@@ -28,8 +33,12 @@ class LayananKeamananPerangkat {
       final hasil = await _kanalMetode.invokeMethod<Map<Object?, Object?>>(
         'periksaKeamananPerangkat',
       );
-      if (hasil == null || hasil['platform'] != Platform.operatingSystem ||
-          hasil['isRooted'] is! bool || hasil['isEmulator'] is! bool) return null;
+      if (hasil == null ||
+          hasil['platform'] != Platform.operatingSystem ||
+          hasil['isRooted'] is! bool ||
+          hasil['isEmulator'] is! bool) {
+        return null;
+      }
       return StatusKeamananPerangkat.dariMap(hasil);
     } catch (_) {
       return null;
@@ -113,7 +122,9 @@ class LayananKeamananPerangkat {
   Future<void> ucapkanPeringatan(String pesan) async {
     if (!isPerangkatMobile) return;
     try {
-      await _kanalMetode.invokeMethod<void>('ucapkanPeringatan', {'pesan': pesan});
+      await _kanalMetode.invokeMethod<void>('ucapkanPeringatan', {
+        'pesan': pesan,
+      });
     } catch (_) {}
   }
 
@@ -133,10 +144,7 @@ class LayananKeamananPerangkat {
     } catch (_) {}
   }
 
-  void picuSimulasiPelanggaran({
-    required String jenis,
-    required String pesan,
-  }) {
+  void picuSimulasiPelanggaran({required String jenis, required String pesan}) {
     _pengendaliSimulasi.add(
       PeristiwaKeamanan(
         jenis: jenis,

@@ -146,4 +146,12 @@ class _LayarDemoState extends State<LayarDemo> {
                       ],
                     );
                   },
-               
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

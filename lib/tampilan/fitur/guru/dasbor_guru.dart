@@ -76,7 +76,7 @@ class _DasborGuruState extends State<DasborGuru> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Ruang Kerja Guru', style: tema.textTheme.headlineMedium),
+          Text('Ruang guru', style: tema.textTheme.displaySmall),
           const SizedBox(height: 4),
           Text(
             '${widget.pengguna.namaLengkap} • NIP ${widget.pengguna.nomorInduk}',
@@ -106,7 +106,7 @@ class _DasborGuruState extends State<DasborGuru> {
                 Text(
                   belumDitinjau.isNotEmpty
                       ? 'Ada catatan keluar fokus atau pelanggaran perangkat yang belum ditinjau pengampu.'
-                      : 'Seluruh sesi ujian berjalan tertib. Anda dapat mengelola bank soal atau merekap nilai.',
+                      : 'Belum ada catatan pengawasan yang perlu Anda tinjau.',
                   style: tema.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 14),
@@ -117,12 +117,12 @@ class _DasborGuruState extends State<DasborGuru> {
                     FilledButton.icon(
                       onPressed: widget.padaBukaTabPengawasan,
                       icon: const Icon(Icons.visibility_outlined, size: 18),
-                      label: const Text('Tinjau Pengawasan dan Nilai'),
+                      label: const Text('Buka nilai dan log'),
                     ),
                     OutlinedButton.icon(
                       onPressed: widget.padaBukaTabUjian,
                       icon: const Icon(Icons.note_add_outlined, size: 18),
-                      label: const Text('Kelola Ujian dan Bank Soal'),
+                      label: const Text('Kelola bank soal'),
                     ),
                   ],
                 ),
@@ -131,24 +131,15 @@ class _DasborGuruState extends State<DasborGuru> {
           ),
           const SizedBox(height: 18),
 
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              _KartuAngkaGuru(
-                judul: 'Ujian Aktif',
-                nilai: '${ujianAktif.length} paket',
-              ),
-              _KartuAngkaGuru(
-                judul: 'Total Ujian',
-                nilai: '${_daftarUjian.length} paket',
-              ),
-              _KartuAngkaGuru(
-                judul: 'Nilai Masuk',
-                nilai: '$_jumlahHasil siswa',
-              ),
-            ],
-          ),
+          Text('Kegiatan kelas',style:tema.textTheme.titleLarge),
+          const SizedBox(height:10),
+          KartuEditorial(padding:EdgeInsets.zero, child:Column(children:[
+            ListTile(leading:const Icon(Icons.assignment_outlined),title:const Text('Paket ujian'),
+              subtitle:Text('${ujianAktif.length} aktif dari ${_daftarUjian.length} paket'),trailing:const Icon(Icons.chevron_right),onTap:widget.padaBukaTabUjian),
+            const Divider(indent:16),
+            ListTile(leading:const Icon(Icons.grading_outlined),title:const Text('Hasil masuk'),
+              subtitle:Text('$_jumlahHasil hasil ujian'),trailing:const Icon(Icons.chevron_right),onTap:widget.padaBukaTabPengawasan),
+          ])),
           const SizedBox(height: 22),
 
           Text('Peringatan Pengawasan Terbaru', style: tema.textTheme.titleLarge),
@@ -200,32 +191,6 @@ class _DasborGuruState extends State<DasborGuru> {
               );
             }),
         ],
-      ),
-    );
-  }
-}
-
-class _KartuAngkaGuru extends StatelessWidget {
-  const _KartuAngkaGuru({required this.judul, required this.nilai});
-
-  final String judul;
-  final String nilai;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return SizedBox(
-      width: 170,
-      child: KartuEditorial(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(judul, style: tema.textTheme.bodySmall),
-            const SizedBox(height: 4),
-            Text(nilai, style: tema.textTheme.titleLarge),
-          ],
-        ),
       ),
     );
   }
