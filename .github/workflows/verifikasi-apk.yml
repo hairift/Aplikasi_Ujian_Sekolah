@@ -25,25 +25,22 @@ jobs:
           run-id: 48182061866
           github-token: ${{ github.token }}
           path: build/app/outputs/flutter-apk
-      - name: Siapkan emulator Android
+      - name: Aktifkan Android KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'system-images;android-35;google_apis;x86_64'
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n jagaujian-smoke -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd jagaujian-smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          timeout 120 adb wait-for-device || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
-          timeout 180 bash -c 'until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 3; done' || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
-          adb shell input keyevent KEYCODE_WAKEUP
-          adb shell wm dismiss-keyguard
-          adb shell settings put global window_animation_scale 0
-          adb shell settings put global transition_animation_scale 0
-          adb shell settings put global animator_duration_scale 0
       - name: Verifikasi instalasi dan alur pra-ujian
-        run: |
-          adb install build/app/outputs/flutter-apk/app-release.apk
-          python3 tool/smoke_release_android.py emulator-5554
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 420
+          script: |
+            adb install build/app/outputs/flutter-apk/app-release.apk
+            python3 tool/smoke_release_android.py emulator-5554
       - uses: actions/upload-artifact@v4
         with:
           name: screenshot-android-v110
