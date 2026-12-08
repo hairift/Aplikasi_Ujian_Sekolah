@@ -98,11 +98,12 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
         _sedangMemeriksa = false;
       });
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _status = null;
           _sedangMemeriksa = false;
         });
+      }
     }
   }
 
@@ -185,7 +186,7 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
         detail: s.isLockTaskAktif
             ? 'Layar terkunci pada aplikasi ujian.'
             : s.platform == 'ios'
-            ? 'Aktifkan Akses Terpandu di Pengaturan → Aksesibilitas, mulai sesinya, lalu periksa ulang.'
+            ? 'Aktifkan Akses Terpandu di Pengaturan â†’ Aksesibilitas, mulai sesinya, lalu periksa ulang.'
             : 'Permintaan penyematan muncul saat ujian dimulai.',
         aman: s.platform != 'ios' || !keb.wajibLockTask || s.isLockTaskAktif,
         kritikal: keb.wajibLockTask,
@@ -327,7 +328,7 @@ class _PrasyaratKeamananLayarState extends State<PrasyaratKeamananLayar> {
                                 subtitle: Text(
                                   item.aman
                                       ? item.detail
-                                      : '${item.kritikal ? "Diblokir" : "Perhatian"} · ${item.detail}',
+                                      : '${item.kritikal ? "Diblokir" : "Perhatian"} Â· ${item.detail}',
                                 ),
                               ),
                           ],

@@ -8,7 +8,7 @@ JagaUjian menggunakan arsitektur berlapis (*layered architecture*) di dalam satu
 
 ```mermaid
 flowchart TB
-    UI["Lapisan Tampilan (lib/tampilan/)<br/>LayarMasuk, KerangkaUtama, Peran Siswa, Guru, Admin, Setelan"]
+    UI["Lapisan Tampilan (lib/tampilan/)<br/>PortalSekolah, LayarMasuk, LayarDemo, KerangkaUtama, Peran Siswa, Guru, Admin, Setelan"]
     DI["Wadah Ketergantungan (lib/inti/wadah_ketergantungan.dart)<br/>PenyediaWadah InheritedNotifier + Sesi & Tema"]
     REPO["Lapisan Data & Repositori (lib/data/repositori/)<br/>RepositoriOtentikasi, RepositoriUjian, RepositoriHasil, RepositoriKeamanan"]
     DOMAIN["Lapisan Domain & Utilitas (lib/domain/, lib/inti/utilitas/)<br/>Entitas Data, PengacakDeterministik, PenghitungNilai, FormatIndonesia"]

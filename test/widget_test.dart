@@ -38,11 +38,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('JagaUjian'), findsWidgets);
-    expect(find.textContaining('AKUN DEMO UJI COBA'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNothing);
+    await tester.tap(find.text('Masuk akun sekolah'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNWidgets(3));
+    await tester.tap(find.text('Masuk'));
+    await tester.pump();
+    expect(find.text('Kata sandi wajib diisi.'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    Future<void> bukaDemo() async {
+      await tester.tap(find.text('Jelajahi demo'));
+      await tester.pumpAndSettle();
+    }
+    await bukaDemo();
 
     // Uji masuk cepat menggunakan tombol demo Guru
     final tombolMasukGuru = find.textContaining('guru@jagaujian.sch.id');
-    await tester.ensureVisible(tombolMasukGuru);
+    await tester.dragUntilVisible(tombolMasukGuru.hitTestable(), find.byType(ListView), const Offset(0, -180));
+    await tester.pumpAndSettle();
     await tester.tap(tombolMasukGuru);
     await tester.pumpAndSettle();
 
@@ -74,17 +88,20 @@ void main() {
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
 
+    await bukaDemo();
     final tombolAdmin = find.textContaining('admin@jagaujian.sch.id');
-    await tester.ensureVisible(tombolAdmin);
+    await tester.dragUntilVisible(tombolAdmin.hitTestable(), find.byType(ListView), const Offset(0, -180));
+    await tester.pumpAndSettle();
     await tester.tap(tombolAdmin);
     await tester.pumpAndSettle();
 
     expect(find.text('Dasbor'), findsOneWidget);
-    expect(find.text('Pengguna'), findsOneWidget);
+    final tabPengguna = find.descendant(of: find.byType(NavigationBar), matching: find.text('Pengguna'));
+    expect(tabPengguna, findsOneWidget);
     expect(find.text('Keamanan'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Pengguna'));
+    await tester.tap(tabPengguna);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
@@ -98,8 +115,10 @@ void main() {
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
 
+    await bukaDemo();
     final tombolSiswa = find.textContaining('sma01@jagaujian.sch.id').last;
-    await tester.ensureVisible(tombolSiswa);
+    await tester.dragUntilVisible(tombolSiswa.hitTestable(), find.byType(ListView), const Offset(0, -180));
+    await tester.pumpAndSettle();
     await tester.tap(tombolSiswa);
     await tester.pumpAndSettle();
     expect(find.text('Beranda'), findsOneWidget);
@@ -108,6 +127,28 @@ void main() {
 
     await tester.tap(find.text('Nilai'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Login sekolah menolak sandi salah dan membuka jadwal setelah dikoreksi', (tester) async {
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final (wadah, db) = await siapkanAplikasiUji();
+    addTearDown(() async { wadah.dispose(); await db.tutup(); });
+    await tester.pumpWidget(AplikasiJagaUjian(wadah: wadah));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Masuk akun sekolah'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(1), 'sma01@jagaujian.sch.id');
+    await tester.enterText(find.byType(TextFormField).last, 'keliru');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('tidak cocok'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).last, 'Siswa123!');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('Jadwal ujian'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

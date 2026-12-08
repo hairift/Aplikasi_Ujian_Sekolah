@@ -194,11 +194,24 @@ class _LayarPengaturanState extends State<LayarPengaturan> {
                   if (pengguna?.peran == PeranPengguna.admin)
                     OutlinedButton.icon(
                       onPressed: () async {
+                        final lanjut = await showDialog<bool>(
+                          context: context,
+                          builder: (dialog) => AlertDialog(
+                            title: const Text('Pulihkan data demo?'),
+                            content: const Text('Seluruh akun, soal, nilai, dan catatan pengawasan di perangkat ini akan diganti dengan data contoh.'),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Batal')),
+                              FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Ganti data lokal')),
+                            ],
+                          ),
+                        );
+                        if (lanjut != true || !context.mounted) return;
                         await wadah.basisData.resetKeDataDemo();
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Basis data lokal dipulihkan ke data demo.')),
                         );
+                        wadah.keluarSesi();
                       },
                       icon: const Icon(Icons.restore_rounded, size: 18),
                       label: const Text('Pulihkan Data Demo Awal'),

@@ -1,7 +1,8 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
+import 'package:jagaujian/inti/layanan/layanan_keamanan_perangkat.dart';
 import 'package:jagaujian/domain/entitas/hasil_ujian.dart';
 import 'package:jagaujian/domain/entitas/log_keamanan.dart';
 import 'package:jagaujian/domain/entitas/pengaturan_keamanan.dart';
@@ -17,6 +18,7 @@ import 'package:jagaujian/inti/utilitas/penghitung_nilai.dart';
 import 'package:jagaujian/inti/wadah_ketergantungan.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('PengacakDeterministik', () {
     final daftarSoal = List<Soal>.generate(6, (indeks) {
       return Soal(
@@ -181,6 +183,16 @@ void main() {
     });
   });
 
+  test('Kanal mobile yang gagal mengembalikan status tidak tersedia dan menolak aktivasi', () async {
+    const kanal = MethodChannel('id.jagaujian.app/keamanan');
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(kanal, (_) async => throw PlatformException(code: 'temporarily_unavailable'));
+    addTearDown(() => messenger.setMockMethodCallHandler(kanal, null));
+    final layanan = _KeamananSelulerUji();
+    expect(await layanan.periksaKeamananPerangkat(), isNull);
+    expect(await layanan.mulaiModeUjian(), isFalse);
+  });
+
   group('KlienJaringanTerpin', () {
     test('menolak URL HTTP tidak terenkripsi dan memvalidasi format pin SHA-256', () async {
       final klien = KlienJaringanTerpin(
@@ -212,6 +224,17 @@ void main() {
     tearDown(() async {
       wadah.dispose();
       await dbLokal.tutup();
+    });
+
+    test('jadwal siswa mengikuti jenjang, kelas tujuan dan ujian lintas kelas', () async {
+      Future<List<Ujian>> jadwal(String kelas) => wadah.repoUjian.ambilSemuaUjian(
+        filterJenjang: JenjangSekolah.sma, kelasSiswa: kelas, hanyaAktif: true);
+      final sendiri = await jadwal(' xi ipa 1 ');
+      expect(sendiri, isNotEmpty);
+      expect(await jadwal('XII B'), isEmpty);
+      final db = await dbLokal.dapatkanBasisData();
+      await db.update('ujian', {'kelas_target': 'Semua'}, where: 'id = ?', whereArgs: [sendiri.first.id]);
+      expect((await jadwal('XII B')).single.id, sendiri.first.id);
     });
 
     test('login demo semua peran berhasil dan sandi salah ditolak', () async {
@@ -385,4 +408,9 @@ class _SertifikatUji implements X509Certificate {
 
   @override
   String get subject => 'CN=Test';
+}
+
+class _KeamananSelulerUji extends LayananKeamananPerangkat {
+  @override
+  bool get isPerangkatMobile => true;
 }

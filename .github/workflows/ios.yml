@@ -43,3 +43,10 @@ jobs:
         with:
           name: portal-iphone
           path: portal-iphone.png
+      - name: Arsipkan aplikasi simulator
+        run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app JagaUjian-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aplikasi-simulator
+          path: JagaUjian-simulator.zip
+          retention-days: 7

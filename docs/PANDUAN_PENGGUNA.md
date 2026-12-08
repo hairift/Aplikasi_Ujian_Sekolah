@@ -15,15 +15,19 @@ Semua akun menggunakan **Kode Sekolah**: `SMAN1-NUSANTARA` dan **PIN Pengawas Ba
 | **Siswa SMP** | VIII B | `smp01@jagaujian.sch.id` | `Siswa123!` | Uji soal dan penilaian tingkat SMP |
 | **Siswa SD** | VI A | `sd01@jagaujian.sch.id` | `Siswa123!` | Uji tampilan soal lebih besar yang ramah pembaca SD |
 
-Pada layar masuk (`LayarMasuk`), tersedia tombol sekali ketuk pada panel **AKUN DEMO UJI COBA** agar penguji tidak perlu mengetik ulang kredensial.
+Dari portal, pilih **Masuk akun sekolah** lalu isi kode sekolah, identitas, dan kata sandi. Untuk mencoba peran contoh, kembali ke portal dan pilih **Jelajahi demo**. Ketuk nama peserta atau petugas. Tombol keluar sesi mengembalikan Anda ke portal.
+
+Demo memakai penyimpanan lokal yang sama. Untuk pemakaian sekolah, sediakan akun admin sekolah, nonaktifkan semua akun contoh, dan ganti PIN pengawas utama serta PIN setiap ujian.
+
 
 ## 2. Alur Cepat Menguji Fitur Anti-Curang
 
 1. Masuk sebagai **Siswa SMA 1** (`sma01@jagaujian.sch.id`).
-2. Pada tab **Beranda**, pilih salah satu ujian aktif dan ketuk **Periksa Perangkat dan Mulai Ujian** (atau **Masuk ke Pemeriksaan Keamanan**).
+2. Pada tab **Beranda**, pilih salah satu ujian aktif dan ketuk **Periksa perangkat**.
 3. Di layar **Prasyarat Keamanan**, periksa indikator root/jailbreak, VPN, DNS, overlay, aksesibilitas, layar eksternal, dan izin kamera.
+   - Pada iPhone dengan kebijakan sematkan layar wajib, aktifkan Akses Terpandu melalui Pengaturan → Aksesibilitas. Mulai sesi Akses Terpandu saat JagaUjian terbuka, lalu pilih **Periksa Ulang Perangkat**. Jika kamera wajib, izinkan akses kamera.
    - Catatan penguji emulator: jika menguji di emulator Android, pastikan **Mode Uji Emulator Diizinkan** aktif di menu **Admin -> Keamanan**.
-4. Ketuk **Aktifkan Kunci Ujian dan Mulai Mengerjakan** untuk masuk ke **Ruang Ujian**.
+4. Ketuk **Mulai ujian** untuk masuk ke **Ruang Ujian**.
 5. Di Ruang Ujian, amati:
    - Soal dan urutan huruf opsi teracak unik untuk setiap siswa.
    - Teks **Watermark Dinamis** (nama, NIS, kelas, ID ujian) bergerak berkala di latar depan tanpa menghalangi sentuhan.
@@ -40,6 +44,6 @@ Pada layar masuk (`LayarMasuk`), tersedia tombol sekali ketuk pada panel **AKUN 
 
 ## 4. Melaporkan Bug ke Pengembang
 
-1. Buka tab **Setelan** (atau tombol **Lapor Bug** di layar masuk).
+1. Buka tab **Setelan** (atau tombol **Bantuan dan pengaturan** di portal).
 2. Pilih kategori masalah dan tingkat dampak, isi deskripsi, lalu ketuk **Kirim Laporan ke Email Pengembang**.
 3. Aplikasi menyiapkan ringkasan diagnostik perangkat beserta tujuan surat ke `hairift@gmail.com`.

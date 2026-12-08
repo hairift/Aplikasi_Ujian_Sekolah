@@ -26,7 +26,12 @@ Dart terhubung ke kode native melalui dua kanal tetap di `LayananKeamananPerangk
 | **AI Proctoring Kamera Depan** | Pengambilan foto berkala secara acak/berjadwal tanpa mengganggu soal dan penghitungan jumlah wajah secara luring di perangkat via `google_mlkit_face_detection` (0 wajah, 1 wajah normal, atau lebih dari 1 wajah). | Menggunakan `camera` + `google_mlkit_face_detection` secara lokal di perangkat (zero cloud API berbayar). | `layanan_proctoring_kamera.dart`, `ruang_ujian_layar.dart` |
 | **Anti Copy-Paste & Watermark Dinamis** | Menutup menu seleksi teks (`contextMenuBuilder` kosong & nonaktif `SelectionArea`), menghapus `ClipboardManager` berkala, dan merender overlay teks semi-transparan bergerak (`WatermarkDinamis`) berisi nama, NIS, kelas, dan ID ujian siswa. | Menggunakan `UIPasteboard.general.items = []` berkala dan overlay `WatermarkDinamis` di tingkat widget Flutter. | `ruang_ujian_layar.dart`, `watermark_dinamis.dart`, `PengawasKeamananAndroid.kt` |
 
-## 3. Catatan Cakupan Pengujian Kompilasi Native
+## 3. Keputusan sebelum ujian
 
-- Kode Android Kotlin beserta seluruh aset dan manifest telah dikompilasi menjadi paket APK rilis melalui Gradle (`flutter build apk --release`).
-- Kode Swift iOS (`AppDelegate.swift` dengan `FlutterImplicitEngineDelegate`, `PengawasKeamananIos.swift`, `Info.plist`) ditulis untuk target iOS dan belum dikompilasi melalui Xcode karena lingkungan pembangunan berjalan di Windows.
+Pada Android dan iPhone, kegagalan membaca status native menampilkan tindakan **Periksa ulang**. Soal baru ditampilkan setelah aktivasi mode ujian berhasil. Kamera wajib yang belum siap menghalangi perangkat fisik. Pengecualian kamera memerlukan emulator yang terdeteksi, izin mode uji dari admin dan ujian yang mengizinkan pengujian longgar.
+
+Pada iPhone, Akses Terpandu diaktifkan oleh pengguna. Ketika kebijakan sekolah mewajibkannya, aplikasi membacanya saat pemeriksaan dan memeriksa kembali ketika ujian dimulai. iOS memberi notifikasi **setelah** screenshot diambil. Saat perekaman atau mirroring terdeteksi, aplikasi menutupi tampilan. Volume, interupsi sistem, dan perangkat audio memengaruhi alarm.
+
+Beberapa notifikasi dapat terjadi saat siswa meninggalkan aplikasi sekali. Layar yang sudah terkunci mempertahankan alasan awal dan satu hitungan pelanggaran hingga pengawas membuka kuncinya. Pengawas perlu meninjau konteks kejadian, termasuk izin sistem dan alat bantu aksesibilitas yang dipakai peserta.
+
+Untuk cakupan kompilasi dan uji perangkat, lihat [panduan rilis](RILIS.md).
