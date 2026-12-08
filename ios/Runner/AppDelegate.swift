@@ -30,6 +30,11 @@ import UIKit
             case "periksaKeamananPerangkat":
                 hasil(self.pengawas.kumpulkanStatusKeamanan())
             case "mulaiModeUjian":
+                let args = panggilan.arguments as? [String: Any]
+                if args?["aktifkanLockTask"] as? Bool == true && !UIAccessibility.isGuidedAccessEnabled {
+                    hasil(false)
+                    return
+                }
                 self.modeUjianAktif = true
                 UIApplication.shared.isIdleTimerDisabled = true
                 self.pengawas.bersihkanClipboard()

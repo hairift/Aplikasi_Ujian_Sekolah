@@ -53,3 +53,5 @@ app.*.map.json
 *.db-wal
 *.db-shm
 .data_lokal/
+
+/ios/Runner/GoogleMVFaceDetectorResources.bundle/

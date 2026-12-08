@@ -1,5 +1,7 @@
 import AVFoundation
 import Foundation
+import CFNetwork
+import Flutter
 import GameController
 import MachO
 import UIKit
@@ -171,7 +173,8 @@ final class PengawasKeamananIos {
     func bunyikanAlarm(pesanSuara: String?, ulangiSirene: Bool) {
         aktifkanSesiAudioPlayback()
         if pemutarAudio == nil {
-            let jalurBundel = Bundle.main.path(forResource: "flutter_assets/assets/audio/alarm_darurat", ofType: "wav")
+            let kunci = FlutterDartProject.lookupKey(forAsset: "assets/audio/alarm_darurat.wav")
+            let jalurBundel = Bundle.main.path(forResource: kunci, ofType: nil)
             if let jalur = jalurBundel {
                 let url = URL(fileURLWithPath: jalur)
                 pemutarAudio = try? AVAudioPlayer(contentsOf: url)
@@ -215,7 +218,7 @@ final class PengawasKeamananIos {
         let lapisan = UIView(frame: jendela.bounds)
         lapisan.backgroundColor = UIColor(red: 19/255, green: 41/255, blue: 61/255, alpha: 0.98)
         let label = UILabel()
-        label.text = "Layar ujian dilindungi dari perekaman dan tangkapan layar."
+        label.text = "Tampilan soal disembunyikan selama perekaman layar."
         label.textColor = .white
         label.numberOfLines = 0
         label.textAlignment = .center
